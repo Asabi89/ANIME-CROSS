@@ -1,0 +1,14 @@
+# Local reference documents (excluded from repository)
+consigne/
+
+# Environment & secrets
+.env
+.env.local
+.env.*.local
+
+# OS & Editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.log
