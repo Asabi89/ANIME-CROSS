@@ -1,0 +1,12 @@
+@use "sass:map";
+@use "tokens";
+
+@function breakpoint($name) {
+  $value: map.get(tokens.$breakpoints, $name);
+
+  @if $value == null {
+    @error "Unknown breakpoint `#{$name}`.";
+  }
+
+  @return $value;
+}

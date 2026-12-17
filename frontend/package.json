@@ -1,0 +1,11 @@
+{
+  "name": "anime-cross-frontend-tooling",
+  "private": true,
+  "scripts": {
+    "build:css": "sass --no-source-map --style=expanded ../sass/main.scss public/assets/css/main.css",
+    "test:sass": "sass --no-source-map ../sass/tests/framework-api.scss"
+  },
+  "devDependencies": {
+    "sass": "^1.89.2"
+  }
+}

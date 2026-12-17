@@ -1,0 +1,430 @@
+openapi: 3.1.0
+
+info:
+  title: ANIME-CROSS API
+  version: 1.0.0
+  description: |
+    API REST du jeu multijoueur ANIME-CROSS.
+    Cette spécification décrit les échanges entre le frontend JavaScript
+    et le backend PHP.
+
+servers:
+  - url: http://localhost/api/v1
+    description: Environnement local de développement
+
+tags:
+  - name: Authentication
+  - name: Players
+  - name: Rooms
+  - name: Matches
+  - name: Leaderboard
+
+paths:
+
+  /auth/register:
+    post:
+      tags: [Authentication]
+      summary: Créer un compte
+      operationId: register
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [username, email, password]
+              properties:
+                username:
+                  type: string
+                email:
+                  type: string
+                  format: email
+                password:
+                  type: string
+                  format: password
+      responses:
+        '201':
+          description: Compte créé
+        '422':
+          $ref: '#/components/responses/ValidationError'
+
+  /auth/login:
+    post:
+      tags: [Authentication]
+      summary: Connecter un joueur
+      operationId: login
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password]
+              properties:
+                email:
+                  type: string
+                  format: email
+                password:
+                  type: string
+                  format: password
+      responses:
+        '200':
+          description: Connexion réussie
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /auth/logout:
+    post:
+      tags: [Authentication]
+      summary: Déconnecter un joueur
+      operationId: logout
+      security:
+        - sessionAuth: []
+      responses:
+        '204':
+          description: Déconnexion réussie
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /me:
+    get:
+      tags: [Players]
+      summary: Consulter son profil
+      operationId: getCurrentPlayer
+      security:
+        - sessionAuth: []
+      responses:
+        '200':
+          description: Profil du joueur
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Player'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+    patch:
+      tags: [Players]
+      summary: Modifier son profil
+      operationId: updateCurrentPlayer
+      security:
+        - sessionAuth: []
+      responses:
+        '200':
+          description: Profil modifié
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /rooms:
+    get:
+      tags: [Rooms]
+      summary: Lister les salons
+      operationId: listRooms
+      responses:
+        '200':
+          description: Liste des salons
+
+    post:
+      tags: [Rooms]
+      summary: Créer un salon
+      operationId: createRoom
+      security:
+        - sessionAuth: []
+      responses:
+        '201':
+          description: Salon créé
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /rooms/{roomId}:
+    get:
+      tags: [Rooms]
+      summary: Consulter un salon
+      operationId: getRoom
+      parameters:
+        - $ref: '#/components/parameters/RoomId'
+      responses:
+        '200':
+          description: Informations du salon
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /rooms/{roomId}/join:
+    post:
+      tags: [Rooms]
+      summary: Rejoindre un salon
+      operationId: joinRoom
+      security:
+        - sessionAuth: []
+      parameters:
+        - $ref: '#/components/parameters/RoomId'
+      responses:
+        '200':
+          description: Salon rejoint
+        '409':
+          description: Salon indisponible
+
+  /rooms/{roomId}/leave:
+    post:
+      tags: [Rooms]
+      summary: Quitter un salon
+      operationId: leaveRoom
+      security:
+        - sessionAuth: []
+      parameters:
+        - $ref: '#/components/parameters/RoomId'
+      responses:
+        '204':
+          description: Salon quitté
+
+  /rooms/{roomId}/ready:
+    patch:
+      tags: [Rooms]
+      summary: Modifier son statut prêt
+      operationId: updateReadyStatus
+      security:
+        - sessionAuth: []
+      parameters:
+        - $ref: '#/components/parameters/RoomId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [ready]
+              properties:
+                ready:
+                  type: boolean
+      responses:
+        '200':
+          description: Statut modifié
+
+  /rooms/{roomId}/start:
+    post:
+      tags: [Rooms]
+      summary: Lancer une partie
+      operationId: startMatch
+      security:
+        - sessionAuth: []
+      parameters:
+        - $ref: '#/components/parameters/RoomId'
+      responses:
+        '201':
+          description: Partie lancée
+        '409':
+          description: Salon non prêt
+
+  /matches/{matchId}:
+    get:
+      tags: [Matches]
+      summary: Consulter une partie
+      operationId: getMatch
+      parameters:
+        - $ref: '#/components/parameters/MatchId'
+      security:
+        - sessionAuth: []
+      responses:
+        '200':
+          description: Informations de la partie
+
+  /matches/{matchId}/state:
+    get:
+      tags: [Matches]
+      summary: Récupérer l'état du combat
+      operationId: getMatchState
+      parameters:
+        - $ref: '#/components/parameters/MatchId'
+      security:
+        - sessionAuth: []
+      responses:
+        '200':
+          description: État actuel du combat
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MatchState'
+
+  /matches/{matchId}/actions:
+    post:
+      tags: [Matches]
+      summary: Soumettre une action de combat
+      operationId: submitMatchAction
+      security:
+        - sessionAuth: []
+      parameters:
+        - $ref: '#/components/parameters/MatchId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MatchAction'
+      responses:
+        '200':
+          description: Action exécutée
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MatchState'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '409':
+          description: Conflit de tour ou de version
+        '422':
+          $ref: '#/components/responses/ValidationError'
+
+  /matches/{matchId}/events:
+    get:
+      tags: [Matches]
+      summary: Recevoir les événements du combat
+      operationId: subscribeMatchEvents
+      parameters:
+        - $ref: '#/components/parameters/MatchId'
+        - name: Last-Event-ID
+          in: header
+          required: false
+          schema:
+            type: string
+      security:
+        - sessionAuth: []
+      responses:
+        '200':
+          description: Flux d'événements SSE
+          content:
+            text/event-stream:
+              schema:
+                type: string
+
+  /matches/{matchId}/history:
+    get:
+      tags: [Matches]
+      summary: Consulter l'historique
+      operationId: getMatchHistory
+      parameters:
+        - $ref: '#/components/parameters/MatchId'
+      security:
+        - sessionAuth: []
+      responses:
+        '200':
+          description: Historique des actions
+
+  /matches/{matchId}/replay:
+    get:
+      tags: [Matches]
+      summary: Récupérer les données du rejeu
+      operationId: getMatchReplay
+      parameters:
+        - $ref: '#/components/parameters/MatchId'
+      security:
+        - sessionAuth: []
+      responses:
+        '200':
+          description: Données du rejeu
+
+  /leaderboard:
+    get:
+      tags: [Leaderboard]
+      summary: Consulter le classement
+      operationId: getLeaderboard
+      responses:
+        '200':
+          description: Classement des joueurs
+
+  /profiles/{playerId}:
+    get:
+      tags: [Players]
+      summary: Consulter un profil public
+      operationId: getPublicProfile
+      parameters:
+        - name: playerId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Profil public
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+components:
+
+  securitySchemes:
+    sessionAuth:
+      type: apiKey
+      in: cookie
+      name: PHPSESSID
+
+  parameters:
+    RoomId:
+      name: roomId
+      in: path
+      required: true
+      schema:
+        type: string
+
+    MatchId:
+      name: matchId
+      in: path
+      required: true
+      schema:
+        type: string
+
+  schemas:
+
+    Player:
+      type: object
+      properties:
+        id:
+          type: string
+        username:
+          type: string
+
+    MatchAction:
+      type: object
+      required:
+        - type
+        - clientActionId
+        - expectedVersion
+      properties:
+        type:
+          type: string
+          enum: [ATTACK, DEFEND, SWITCH, SPECIAL]
+        targetPlayerId:
+          type: string
+        targetCharacterId:
+          type: string
+        clientActionId:
+          type: string
+        expectedVersion:
+          type: integer
+          minimum: 0
+
+    MatchState:
+      type: object
+      properties:
+        matchId:
+          type: string
+        version:
+          type: integer
+        currentPlayerId:
+          type: string
+        remainingTime:
+          type: integer
+        status:
+          type: string
+        players:
+          type: array
+          items:
+            type: object
+
+  responses:
+    Unauthorized:
+      description: Authentification nécessaire
+
+    NotFound:
+      description: Ressource introuvable
+
+    ValidationError:
+      description: Données invalides

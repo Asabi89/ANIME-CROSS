@@ -1,0 +1,20 @@
+{
+  "name": "anime-cross/backend",
+  "description": "Backend PHP natif et framework du projet ANIME-CROSS",
+  "type": "project",
+  "require": {
+    "php": ">=8.2"
+  },
+  "autoload": {
+    "psr-4": {
+      "AnimeCross\\Framework\\": "framework/src/",
+      "AnimeCross\\App\\": "app/src/"
+    }
+  },
+  "scripts": {
+    "test": "@php tests/run.php"
+  },
+  "config": {
+    "sort-packages": true
+  }
+}

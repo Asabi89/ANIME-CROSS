@@ -1,0 +1,10 @@
+@use "../framework" as anime;
+
+.framework-api-test {
+  font-family: anime.$font-family-base;
+  --small-breakpoint: #{anime.breakpoint(sm)};
+
+  @include anime.up(md) {
+    margin: anime.$spacing-unit;
+  }
+}

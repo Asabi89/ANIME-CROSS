@@ -1,0 +1,24 @@
+@use "../abstracts/mixins";
+@use "../abstracts/tokens";
+
+.container {
+  inline-size: min(calc(100% - 2 * tokens.$spacing-unit), 72rem);
+  margin-inline: auto;
+}
+
+.grid {
+  display: grid;
+  gap: tokens.$spacing-unit;
+}
+
+@include mixins.up(md) {
+  .grid--two-columns {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@include mixins.up(lg) {
+  .grid--three-columns {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
