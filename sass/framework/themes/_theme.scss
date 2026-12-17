@@ -1,0 +1,7 @@
+:root {
+  color-scheme: light dark;
+  --color-canvas: Canvas;
+  --color-text: CanvasText;
+  background-color: var(--color-canvas);
+  color: var(--color-text);
+}

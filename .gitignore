@@ -12,3 +12,7 @@ Thumbs.db
 .vscode/
 .idea/
 *.log
+
+# Generated dependencies
+/backend/vendor/
+/frontend/node_modules/

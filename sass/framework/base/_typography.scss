@@ -1,0 +1,6 @@
+@use "../abstracts/tokens";
+
+body {
+  font-family: tokens.$font-family-base;
+  line-height: 1.5;
+}
