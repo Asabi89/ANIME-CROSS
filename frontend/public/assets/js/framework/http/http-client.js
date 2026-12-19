@@ -7,6 +7,18 @@ export class HttpError extends Error {
   }
 }
 
+function parseResponseBody(text) {
+  if (text === '') {
+    return null;
+  }
+
+  try {
+    return JSON.parse(text);
+  } catch {
+    return { raw: text };
+  }
+}
+
 export default class HttpClient {
   constructor(basePath = '/api/v1') {
     this.basePath = basePath.replace(/\/+$/, '');
@@ -18,6 +30,14 @@ export default class HttpClient {
 
   post(path, body, options = {}) {
     return this.request(path, { ...options, method: 'POST', body });
+  }
+
+  patch(path, body, options = {}) {
+    return this.request(path, { ...options, method: 'PATCH', body });
+  }
+
+  delete(path, options = {}) {
+    return this.request(path, { ...options, method: 'DELETE' });
   }
 
   async request(path, options = {}) {
@@ -37,7 +57,7 @@ export default class HttpClient {
 
     const response = await fetch(url, requestOptions);
     const text = response.status === 204 ? '' : await response.text();
-    const payload = text === '' ? null : JSON.parse(text);
+    const payload = parseResponseBody(text);
 
     if (!response.ok) {
       throw new HttpError(response.status, payload);
