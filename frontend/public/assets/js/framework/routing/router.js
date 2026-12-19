@@ -1,3 +1,19 @@
+function compileRoutePattern(pattern) {
+  const paramNames = [];
+  const escaped = pattern
+    .replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+    .replace(/:([A-Za-z_][A-Za-z0-9_]*)/g, (_, name) => {
+      paramNames.push(name);
+      return '([^/]+)';
+    });
+
+  return {
+    pattern,
+    paramNames,
+    regex: new RegExp(`^${escaped}$`),
+  };
+}
+
 export default class Router {
   #root;
   #routes;
@@ -7,13 +23,18 @@ export default class Router {
 
   constructor(root, routes, fallback = null) {
     this.#root = root;
-    this.#routes = new Map(Object.entries(routes));
+    this.#routes = [];
     this.#fallback = fallback;
 
-    for (const [path, pageFactory] of this.#routes) {
+    for (const [path, pageFactory] of Object.entries(routes)) {
       if (!path.startsWith('/') || typeof pageFactory !== 'function') {
         throw new TypeError('Routes must map absolute paths to page factories.');
       }
+
+      this.#routes.push({
+        ...compileRoutePattern(path),
+        pageFactory,
+      });
     }
 
     if (fallback !== null && typeof fallback !== 'function') {
@@ -55,6 +76,27 @@ export default class Router {
     this.#renderCurrentRoute();
   }
 
+  #matchRoute(pathname) {
+    for (const route of this.#routes) {
+      const match = route.regex.exec(pathname);
+
+      if (match) {
+        const params = {};
+
+        route.paramNames.forEach((name, index) => {
+          params[name] = decodeURIComponent(match[index + 1]);
+        });
+
+        return {
+          pageFactory: route.pageFactory,
+          params,
+        };
+      }
+    }
+
+    return null;
+  }
+
   #handlePopState = () => {
     this.#renderCurrentRoute();
   };
@@ -91,7 +133,8 @@ export default class Router {
   };
 
   #renderCurrentRoute() {
-    const pageFactory = this.#routes.get(window.location.pathname) ?? this.#fallback;
+    const matched = this.#matchRoute(window.location.pathname);
+    const pageFactory = matched?.pageFactory ?? this.#fallback;
 
     if (!pageFactory) {
       this.#currentPage?.unmount();
@@ -100,7 +143,10 @@ export default class Router {
       return;
     }
 
-    const page = pageFactory();
+    const page = pageFactory({
+      params: matched?.params ?? {},
+      router: this,
+    });
 
     if (!page || typeof page.mount !== 'function') {
       throw new TypeError('Route factories must return mountable components.');

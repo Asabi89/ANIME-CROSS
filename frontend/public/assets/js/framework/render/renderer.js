@@ -1,11 +1,15 @@
 const ALLOWED_TAGS = new Set([
   'a',
   'article',
+  'aside',
   'br',
   'button',
+  'dialog',
   'div',
   'em',
   'fieldset',
+  'figcaption',
+  'figure',
   'footer',
   'form',
   'h1',
@@ -24,29 +28,39 @@ const ALLOWED_TAGS = new Set([
   'option',
   'p',
   'picture',
+  'progress',
   'section',
   'select',
   'small',
   'source',
   'span',
   'strong',
+  'table',
+  'tbody',
+  'td',
   'textarea',
+  'th',
+  'thead',
+  'tr',
   'ul',
 ]);
 
 const GLOBAL_ATTRIBUTES = new Set(['class', 'dir', 'hidden', 'id', 'lang', 'role', 'tabindex', 'title']);
-const BOOLEAN_ATTRIBUTES = new Set(['checked', 'disabled', 'hidden', 'multiple', 'required', 'selected']);
+const BOOLEAN_ATTRIBUTES = new Set(['checked', 'disabled', 'hidden', 'multiple', 'open', 'required', 'selected']);
 const ELEMENT_ATTRIBUTES = new Map([
   ['a', new Set(['href', 'rel'])],
   ['button', new Set(['disabled', 'name', 'type', 'value'])],
+  ['dialog', new Set(['open'])],
   ['form', new Set(['action', 'method', 'novalidate'])],
   ['img', new Set(['alt', 'height', 'loading', 'src', 'width'])],
-  ['input', new Set(['autocomplete', 'checked', 'disabled', 'name', 'placeholder', 'required', 'type', 'value'])],
+  ['input', new Set(['autocomplete', 'checked', 'disabled', 'max', 'maxlength', 'min', 'minlength', 'name', 'placeholder', 'required', 'step', 'type', 'value'])],
   ['label', new Set(['for'])],
   ['option', new Set(['disabled', 'selected', 'value'])],
+  ['progress', new Set(['max', 'value'])],
   ['select', new Set(['disabled', 'multiple', 'name', 'required'])],
   ['source', new Set(['src', 'type'])],
-  ['textarea', new Set(['cols', 'disabled', 'name', 'placeholder', 'required', 'rows'])],
+  ['textarea', new Set(['cols', 'disabled', 'maxlength', 'name', 'placeholder', 'required', 'rows'])],
+  ['th', new Set(['scope'])],
 ]);
 const URL_PROTOCOLS = new Map([
   ['href', new Set(['http:', 'https:', 'mailto:', 'tel:'])],
